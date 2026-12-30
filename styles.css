@@ -475,11 +475,14 @@ font-size: 0.8rem;
 @media only screen and (max-width: 600px) { 
     
 	.year {
+		align-self: flex-start;
 		margin-left: 10px;  
 		margin-top: 20px;
 		margin-bottom: 15px;
+		font-family: 'Arial', sans-serif;
 		font-size: 0.75rem;
 		letter-spacing: 0.25em;
+		color: #a0a0a0;
 	}
 	
 	.human {
