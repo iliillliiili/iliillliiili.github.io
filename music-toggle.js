@@ -1,6 +1,21 @@
 (function () {
 	const MUTE_KEY = 'kerstavond_music_muted';
 
+	function isKerstavondPage() {
+		const path = window.location.pathname.toLowerCase();
+		const file = path.split('/').pop() || '';
+		if (['index.html', 'composition.html', 'cadenza.html', ''].includes(file)) {
+			return false;
+		}
+		return (
+			file.startsWith('kerstavond') ||
+			/^[a-z]+[_-]\d+\.html$/.test(file) ||
+			document.body?.dataset.section === 'kerstavond'
+		);
+	}
+
+	if (!isKerstavondPage()) return;
+
 	function getAudio() {
 		const audios = Array.from(document.querySelectorAll('audio'));
 		if (audios.length === 0) return null;
@@ -36,6 +51,7 @@
 	}
 
 	function ensureButton() {
+		if (!document.body) return null;
 		let btn = document.getElementById('music-toggle-btn');
 		if (btn) return btn;
 
@@ -82,6 +98,7 @@
 
 	function syncState() {
 		const btn = ensureButton();
+		if (!btn) return;
 		const audio = getAudio();
 		const muted = sessionStorage.getItem(MUTE_KEY) === '1';
 
