@@ -7,7 +7,7 @@
 		<link rel="stylesheet" href="styles.css">
 		<title>Taeyang Jung | Kerstavond</title>
 	</head>
-
+	
 	<body>
 		<header>
 			<nav>
@@ -21,24 +21,86 @@
 		</header>
 			<div class="divider20"></div>	
 			<div class="bio-container">
-			<h1 class="funfacts-title">Kijk nog een keer hier op 31 december in de ochtend voor de laatste verrassing!</h1></br>
-			<img src = "sinterklaas.jpg" alt = "sint" class="clickable-image" id="sint" style = "width: auto; height: auto; margin: 0 auto;"/>
-			
-			<ul>
-				<li><a href="index.html">Home</a></li>
-				<li><a href="composition.html">Composition</a></li>
-					
-			</ul>
-			
+			<span class="year">2026</span> 
+			<h1 class="funfacts-title">Dit is het snoephuisje.</br> Trek je aan de bel?</h1></br>
+			<img src = "kerstavond.jpg" alt = "snoephuisje" class="clickable-image" id="a" style = "width: auto; height: auto; margin: 0 auto;"/>
+			<h1 class="funfacts-title"></h1>
 		
-				
-					</br></br>
-			
-					</ul>
+			<div style="display: flex; flex-direction: column; align-items: center; gap: 15px;">
+				<a href="a_1.html" style="background-color: #0099ff; color: #ffffff; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 8px; font-family: sans-serif; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
+					Ja
+				</a>
+				<a href="a_2.html" style="background-color: #cc66ff; color: #ffffff; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 8px; font-family: sans-serif; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
+					Nee
+				</a>
+			</div>
+		
+
 			</div>	
 		</br></br>
 	
-						
+		<audio id="bgm_a" src="bgm_a.mp3" preload="auto" autoplay loop></audio>
+		<script>
+			(function () {
+				const bgm = document.getElementById('bgm');
+				const unlock = () => bgm.play().catch(() => {});
+
+				unlock();
+				document.addEventListener('pointerdown', unlock, { once: true });
+
+				async function navigateBranch(url, push = true) {
+					try {
+						const res = await fetch(url, { cache: 'no-cache' });
+						if (!res.ok) throw new Error('Fetch failed');
+
+						const html = await res.text();
+						const doc = new DOMParser().parseFromString(html, 'text/html');
+						const keepIds = new Set(['bgm']);
+						Array.from(document.body.children).forEach((el) => {
+							if (el.id === 'bgm' || el.contains(document.currentScript)) return;
+							el.remove();
+						});
+
+						const fragment = document.createDocumentFragment();
+						Array.from(doc.body.children).forEach((el) => {
+							if (el.id === 'bgm' || el.tagName === 'SCRIPT') return;
+							fragment.appendChild(el);
+						});
+
+						document.body.insertBefore(fragment, bgm);
+						document.title = doc.title || document.title;
+
+						if (push) {
+							history.pushState({ url }, '', url);
+						}
+						window.scrollTo(0, 0);
+						unlock();
+					} catch (_) {
+						window.location.href = url;
+					}
+				}
+
+				document.addEventListener('click', (e) => {
+					const link = e.target.closest('a[href]');
+					if (!link) return;
+
+					const href = link.getAttribute('href');
+					if (!href || href.startsWith('http') || href.startsWith('#') || link.target === '_blank') return;
+
+					e.preventDefault();
+					unlock();
+					navigateBranch(href, true);
+				});
+
+				window.addEventListener('popstate', (e) => {
+					const target = (e.state && e.state.url) || location.pathname.split('/').pop() || 'kerstavond.html';
+					navigateBranch(target, false);
+				});
+			})();
+		</script>
+
+
+	<script src="music-toggle.js" defer></script>
 	</body>
 
 </html>

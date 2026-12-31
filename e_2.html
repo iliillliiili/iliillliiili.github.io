@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang = "en">
+
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="stylesheet" href="styles.css">
+		<title>Taeyang Jung | Kerstavond</title>
+	</head>
+
+	<body>
+		<header>
+			<nav>
+				<ul>
+					<li><a href="kerstavond.html">Kerstavond</a></li>
+				</ul>
+			</nav>
+		</header>
+			<div class="divider20"></div>	
+			<div class="bio-container">
+			<h1 class="funfacts-title">Het zoete snoepje was slaapsnoep. </h1></br>
+			<img src = "e_2.jpg" alt = "e_2" class="clickable-image" id="e_2" style = "width: auto; height: auto; margin: 0 auto;"/>
+			
+			<div style="display: flex; flex-direction: column; align-items: center; gap: 15px;">
+				<a href="f_1.html" style="background-color: #cc66ff; color: #ffffff; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 8px; font-family: sans-serif; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
+				Ah, ik val in slaap...
+				</a>
+				<a href="f_1.html" style="background-color: #0099ff; color: #ffffff; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 8px; font-family: sans-serif; box-shadow: 0 4px 6px rgba(0,0,0,0.2);">
+				Ik wil niet in slaap vallen...
+				</a>
+			</div>
+		
+		
+
+			</div>	
+		</br></br>
+		<audio id="e_2" src="e_2.mp3" preload="auto" autoplay loop></audio>
+		<script>
+			(function () {
+				const e_2 = document.getElementById('e_2');
+				const unlock = () => e_2.play().catch(() => {});
+
+				unlock();
+				document.addEventListener('pointerdown', unlock, { once: true });
+
+				async function navigateBranch(url, push = true) {
+					try {
+						const res = await fetch(url, { cache: 'no-cache' });
+						if (!res.ok) throw new Error('Fetch failed');
+
+						const html = await res.text();
+						const doc = new DOMParser().parseFromString(html, 'text/html');
+						const keepIds = new Set(['e_2']);
+						Array.from(document.body.children).forEach((el) => {
+							if (el.id === 'e_2' || el.contains(document.currentScript)) return;
+							el.remove();
+						});
+
+						const fragment = document.createDocumentFragment();
+						Array.from(doc.body.children).forEach((el) => {
+							if (el.id === 'e_2' || el.tagName === 'SCRIPT') return;
+							fragment.appendChild(el);
+						});
+
+						document.body.insertBefore(fragment, e_2);
+						document.title = doc.title || document.title;
+
+						if (push) {
+							history.pushState({ url }, '', url);
+						}
+						window.scrollTo(0, 0);
+						unlock();
+					} catch (_) {
+						window.location.href = url;
+					}
+				}
+
+				document.addEventListener('click', (e) => {
+					const link = e.target.closest('a[href]');
+					if (!link) return;
+
+					const href = link.getAttribute('href');
+					if (!href || href.startsWith('http') || href.startsWith('#') || link.target === '_blank') return;
+
+					e.preventDefault();
+					unlock();
+					navigateBranch(href, true);
+				});
+
+				window.addEventListener('popstate', (e) => {
+					const target = (e.state && e.state.url) || location.pathname.split('/').pop() || 'e_2.html';
+					navigateBranch(target, false);
+				});
+			})();
+		</script>
+	<script src="music-toggle.js" defer></script>					
+	</body>
+
+</html>
