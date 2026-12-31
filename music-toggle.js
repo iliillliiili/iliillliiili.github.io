@@ -4,7 +4,14 @@
 	function getAudio() {
 		const audios = Array.from(document.querySelectorAll('audio'));
 		if (audios.length === 0) return null;
-		return audios.find((el) => typeof el.play === 'function' && el.tagName === 'AUDIO') || audios[0];
+		const active = audios.find((el) => el.getAttribute('src')) || audios[audios.length - 1];
+		audios.forEach((el) => {
+			if (el !== active) {
+				el.pause();
+				el.remove();
+			}
+		});
+		return active.getAttribute('src') ? active : null;
 	}
 
 	function getTargetImage() {

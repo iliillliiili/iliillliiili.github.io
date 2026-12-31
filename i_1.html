@@ -21,10 +21,10 @@
 		</header>
 		<div class="divider20"></div>
 		<div class="bio-container">
-			<span class="year">2026</span>
+			<span class="year">2126</span>
 			<h1 class="funfacts-title">
 				Dit is het snoephuisje.<br>
-				Je bent beland in het jaar <span class="year-inline" id="year-inline">2026</span>!<br>
+				Je bent beland in het jaar <span class="year-inline" id="year-inline">2126</span>!<br>
 				Trek je aan de bel?
 			</h1><br>
 			<img src="kerstavond.jpg" alt="snoephuisje" class="clickable-image" id="a" style="width: auto; height: auto; margin: 0 auto;" />
@@ -45,7 +45,7 @@
 
 		<script id="i1-year-loop">
 			(function () {
-				const BASE_YEAR = 2026;
+				const BASE_YEAR = 2126;
 				const YEAR_KEY = 'kerstavond_year';
 
 				function getYear() {
@@ -111,14 +111,33 @@
 						const html = await res.text();
 						const doc = new DOMParser().parseFromString(html, 'text/html');
 
+						const nextAudio = doc.querySelector('audio');
+						const hasVideo = Boolean(doc.querySelector('video'));
+						if (bgm) {
+							const nextSrc = nextAudio ? nextAudio.getAttribute('src') : '';
+							if (!nextSrc || hasVideo) {
+								bgm.pause();
+								bgm.removeAttribute('src');
+								bgm.load();
+							} else {
+								const resolvedNext = new URL(nextSrc, document.baseURI).href;
+								if (bgm.currentSrc !== resolvedNext) {
+									bgm.pause();
+									bgm.src = resolvedNext;
+									bgm.load();
+									delete bgm.dataset.musicSynced;
+								}
+							}
+						}
+
 						Array.from(document.body.children).forEach((el) => {
-							if (el === bgm || el === routerScript || el === i1Script) return;
+							if (el === bgm || el === routerScript || el === i1Script || el.id === 'music-toggle-btn') return;
 							el.remove();
 						});
 
 						const fragment = document.createDocumentFragment();
 						Array.from(doc.body.children).forEach((el) => {
-							if (el.id === 'bgm_a' || el.tagName === 'SCRIPT') return;
+							if (el.tagName === 'AUDIO' || el.tagName === 'SCRIPT') return;
 							fragment.appendChild(el);
 						});
 
@@ -133,7 +152,7 @@
 							history.pushState({ url }, '', url);
 						}
 						window.scrollTo(0, 0);
-						unlock();
+						if (!hasVideo) unlock();
 					} catch (_) {
 						window.location.href = url;
 					}
@@ -157,7 +176,8 @@
 				});
 			})();
 		</script>
-	<script src="music-toggle.js" defer></script>
+
+		<script src="music-toggle.js" defer></script>
 	</body>
-	
+
 </html>
